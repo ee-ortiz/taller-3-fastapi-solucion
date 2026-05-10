@@ -47,7 +47,7 @@ def inicio():
 @app.get('/bares/{bar_id}/comentarios')
 def get_comentarios(bar_id: int):
     """Retorna la lista de comentarios asociados a un bar."""
-    comentarios = list(db["comentarios"].find(
+    comentarios = list(db["comentarios_bares"].find(
         {"bar_id": bar_id},
         {"_id": 0}
     ))
@@ -60,7 +60,7 @@ def post_comentario(bar_id: int, datos: dict):
     """Crea un nuevo comentario para un bar específico."""
     datos['bar_id'] = bar_id
     datos['fecha'] = datetime.now().isoformat()
-    db["comentarios"].insert_one(datos)
+    db["comentarios_bares"].insert_one(datos)
     return {'mensaje': 'Comentario guardado'}
 
 @app.get('/bares/{bar_id}/eventos')
