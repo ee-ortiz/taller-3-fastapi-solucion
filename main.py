@@ -31,7 +31,7 @@ client = MongoClient(os.environ["MONGO_URI"])
 
 # Conexión a la base de datos asignada
 # db = client["ISIS*******"]
-db = client["EEORTIZ"]
+db = client["EE_ORTIZ"]
 
 # ==========================================
 # Endpoints
