@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 import os
 
 from fastapi import FastAPI, HTTPException
@@ -47,38 +47,34 @@ def inicio():
 
 @app.get('/bares/{bar_id}/comentarios')
 def get_comentarios(bar_id: int):
-    """Retorna la lista de comentarios asociados a un bar."""
+    """Retorna la lista de comentarios asociados a un bar (lista vacía si no tiene)."""
     comentarios = list(db["comentarios_bares"].find(
         {"bar_id": bar_id},
         {"_id": 0}
-    ))
-    if not comentarios:
-        raise HTTPException(status_code=404, detail=f"No se encontraron comentarios para el bar con ID {bar_id}")
+    ).sort("fecha", -1))
     return comentarios
 
 @app.post('/bares/{bar_id}/comentarios')
 def post_comentario(bar_id: int, datos: dict):
     """Crea un nuevo comentario para un bar específico."""
     datos['bar_id'] = bar_id
-    datos['fecha'] = datetime.now().isoformat()
+    datos['fecha'] = datetime.now(timezone.utc).isoformat()
     db["comentarios_bares"].insert_one(datos)
     return {'mensaje': 'Comentario guardado'}
 
 @app.get('/bares/{bar_id}/eventos')
 def get_eventos(bar_id: int):
-    """Retorna todos los eventos programados en un bar específico."""
+    """Retorna todos los eventos programados en un bar específico (lista vacía si no tiene)."""
     eventos = list(db["eventos"].find(
         {"bar_id": bar_id},
         {"_id": 0}
-    ))
-    if not eventos:
-        raise HTTPException(status_code=404, detail=f"No se encontraron eventos para el bar con ID {bar_id}")
+    ).sort("fecha_creacion", -1))
     return eventos
 
 @app.post('/bares/{bar_id}/eventos')
 def post_evento(bar_id: int, datos: dict):
     """Registra un nuevo evento para un bar."""
     datos['bar_id'] = bar_id
-    datos['fecha_creacion'] = datetime.now().isoformat()
+    datos['fecha_creacion'] = datetime.now(timezone.utc).isoformat()
     db["eventos"].insert_one(datos)
     return {'mensaje': 'Evento registrado'}
